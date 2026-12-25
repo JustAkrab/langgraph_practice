@@ -1,6 +1,6 @@
 # LangGraph Practice
 
-Small notebooks for learning [LangGraph](https://langchain-ai.github.io/langgraph/), starting with a simple two-step graph and building up to a chatbot that can call tools. The chatbots use Groq's `openai/gpt-oss-20b` model.
+Small notebooks for learning [LangGraph](https://langchain-ai.github.io/langgraph/), starting with a simple two-step graph and building up to a chatbot that can search the web and remember a conversation. The chatbots use Groq's `openai/gpt-oss-20b` model.
 
 ## Notebooks
 
@@ -13,6 +13,7 @@ Suggested order:
 | 3 | [chatgroq.ipynb](chatgroq.ipynb) | Calling a Groq model, without LangGraph |
 | 4 | [langgraph_chatgroq.ipynb](langgraph_chatgroq.ipynb) | A chatbot as a graph, and keeping conversation history |
 | 5 | [langgraph_tools.ipynb](langgraph_tools.ipynb) | A chatbot that can call tools |
+| 6 | [langgraph_memory.ipynb](langgraph_memory.ipynb) | Web search, and saving conversations with a checkpointer |
 
 ### 1. `langraph_basics.ipynb`
 
@@ -41,6 +42,19 @@ Gives the model a `get_weather` tool, which returns made-up sample weather for a
 
 In the chat loops in notebooks 4 and 5, type `done` or `bye` to stop.
 
+### 6. `langgraph_memory.ipynb`
+
+Builds a chatbot with a `get_info` tool that searches the web through Tavily. The graph is compiled with a `MemorySaver` checkpointer, so LangGraph saves the messages itself instead of the chat loop passing them back in as in notebooks 4 and 5.
+
+The notebook currently stops after building the graph. To chat with it, pass a `thread_id`; calls that use the same ID share one conversation:
+
+```python
+config = {"configurable": {"thread_id": "1"}}
+graph.invoke({"messages": [("user", "Hi, I'm learning LangGraph")]}, config)
+```
+
+`MemorySaver` keeps everything in RAM, so conversations are lost when the kernel restarts.
+
 ## Other files
 
 | File | Purpose |
@@ -53,7 +67,7 @@ In the chat loops in notebooks 4 and 5, type `done` or `bye` to stop.
 
 ## Setup
 
-You need [uv](https://docs.astral.sh/uv/) and a [Groq API key](https://console.groq.com/keys).
+You need [uv](https://docs.astral.sh/uv/) and a [Groq API key](https://console.groq.com/keys). Notebook 6 also needs a [Tavily API key](https://app.tavily.com) for web search.
 
 1. Install the dependencies:
 
@@ -65,8 +79,9 @@ You need [uv](https://docs.astral.sh/uv/) and a [Groq API key](https://console.g
 
    ```
    GROQ_API_KEY=your_key_here
+   TAVILY_API_KEY=your_key_here
    ```
 
-   Notebooks 1 and 2 work without a key.
+   Notebooks 1 and 2 work without any keys.
 
 3. Open a notebook, select the `.venv` kernel, and run the cells from top to bottom.
